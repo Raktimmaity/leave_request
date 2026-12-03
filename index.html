@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HR Leave Letter Generator</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        .letter {
+            font-family: "Times New Roman", serif;
+            font-size: 12pt;
+            line-height: 1.7;
+            color: #000;
+            overflow-wrap: anywhere;
+        }
+
+        .letter p {
+            margin-bottom: 16px;
+        }
+
+
+        /* Compact desktop workspace; no scrolling inside the form. */
+        #workspace {
+            padding: 12px;
+            gap: 12px;
+        }
+
+        #formPanel {
+            padding: 14px;
+            min-width: 0;
+        }
+
+        .compact-form {
+            display: grid;
+            gap: 10px;
+        }
+
+        .paired-fields,
+        .action-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .compact-form label {
+            font-size: 12px;
+        }
+
+        .compact-form input,
+        .compact-form select,
+        .compact-form textarea {
+            font-size: 13px;
+            min-width: 0;
+        }
+
+        .compact-form input,
+        .compact-form select {
+            height: 36px;
+        }
+
+        .compact-form textarea {
+            height: 76px;
+        }
+
+        .action-row button {
+            font-size: 13px;
+            min-height: 36px;
+        }
+
+        @media screen and (min-width: 1024px) {
+            #previewContainer {
+                height: calc(100dvh - 24px);
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
+            }
+
+            #previewContainer>.no-print {
+                flex-shrink: 0;
+            }
+
+            #paperScroll {
+                flex: 1;
+                min-height: 0;
+                overflow: auto;
+                background: #e2e8f0;
+                padding: 12px;
+            }
+
+            #letter {
+                max-width: 794px;
+                margin: auto;
+            }
+        }
+
+        @media screen and (min-width: 1024px) and (max-height: 700px) {
+            #workspace {
+                padding: 8px;
+                gap: 8px;
+            }
+
+            #formPanel {
+                padding: 10px;
+            }
+
+            .compact-form {
+                gap: 7px;
+            }
+
+            .compact-form textarea {
+                height: 62px;
+            }
+
+            #previewContainer {
+                height: calc(100dvh - 16px);
+            }
+        }
+
+        @media screen and (max-width: 420px) {
+            .paired-fields {
+                grid-template-columns: 1fr;
+            }
+        }
+
+
+        /* Rounded modern interface; print styles remain unchanged. */
+        @media screen {
+            body {
+                font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+                background: radial-gradient(ellipse at top left, #e0e7ff 0, transparent 48%), #f4f6fc;
+                color: #17213b;
+            }
+
+            #workspace {
+                gap: 16px;
+                padding: 16px;
+            }
+
+            #formPanel,
+            #previewContainer {
+                border-radius: 28px;
+                border: 1px solid #e4e8f3;
+                box-shadow: 0 12px 36px -18px #64748b55;
+            }
+
+            #formPanel {
+                padding: 18px;
+            }
+
+            #formPanel h2,
+            #previewContainer h2 {
+                font-weight: 800;
+                letter-spacing: -.045em;
+                font-size: 19px;
+            }
+
+            .compact-form {
+                gap: 10px;
+            }
+
+            .compact-form label {
+                font-weight: 700;
+                color: #334155;
+            }
+
+            .compact-form input,
+            .compact-form select,
+            .compact-form textarea {
+                border-radius: 999px;
+                border: 1px solid #dce2ee;
+                background: #f8faff;
+                padding: 7px 13px;
+                transition: background .2s, border-color .2s, box-shadow .2s;
+            }
+
+            .compact-form textarea {
+                border-radius: 20px;
+                padding: 10px 13px;
+            }
+
+            .compact-form input:focus,
+            .compact-form select:focus,
+            .compact-form textarea:focus {
+                background: white;
+                border-color: #6366f1;
+                box-shadow: 0 0 0 3px #e0e7ff;
+            }
+
+            .compact-form input::placeholder,
+            .compact-form textarea::placeholder {
+                color: #8793a8;
+            }
+
+            .compact-form>.bg-blue-50 {
+                border-radius: 20px;
+                background: linear-gradient(120deg, #eef2ff, #f0f7ff);
+                border-color: #e0e7ff;
+                padding: 10px 14px;
+            }
+
+            #totalDays {
+                color: #4338ca;
+                font-weight: 800;
+                letter-spacing: -.04em;
+            }
+
+            .action-row {
+                grid-template-columns: 1.65fr 1fr;
+            }
+
+            .action-row button,
+            #previewContainer button {
+                border-radius: 999px;
+                font-weight: 700;
+                transition: background .2s, box-shadow .2s, transform .2s;
+            }
+
+            .action-row button[type=submit] {
+                background: linear-gradient(110deg, #4f46e5, #6366f1);
+                box-shadow: 0 5px 12px #4f46e533;
+            }
+
+            .action-row button[type=submit]:hover {
+                background: #4338ca;
+            }
+
+            .action-row button[type=reset] {
+                background: #f8fafc;
+                border-color: #e2e8f0;
+            }
+
+            button:active {
+                transform: scale(.98);
+            }
+
+            button:focus-visible {
+                outline: 3px solid #a5b4fc;
+                outline-offset: 2px;
+            }
+
+            #previewContainer>.no-print {
+                padding: 12px 16px;
+            }
+
+            #previewContainer button {
+                background: #17213b;
+            }
+
+            #previewContainer button:hover {
+                background: #4338ca;
+            }
+
+            #paperScroll {
+                background: #edf0f7;
+                padding: 14px;
+                scrollbar-width: thin;
+                scrollbar-color: #b8c2d8 transparent;
+            }
+
+            #letter {
+                border-radius: 12px;
+                box-shadow: 0 3px 18px #17213b12;
+            }
+
+            #toast {
+                border-radius: 999px;
+            }
+        }
+
+        @media screen and (min-width:1024px) {
+            #previewContainer {
+                height: calc(100dvh - 32px);
+            }
+        }
+
+        @media screen and (min-width:1024px) and (max-height:700px) {
+            #workspace {
+                padding: 8px;
+                gap: 10px;
+            }
+
+            #formPanel {
+                padding: 12px;
+            }
+
+            .compact-form {
+                gap: 7px;
+            }
+
+            #previewContainer {
+                height: calc(100dvh - 16px);
+            }
+        }
+
+        /* Full-width reason field, aligned with the form and buttons. */
+        @media screen {
+            .compact-form { grid-template-columns: minmax(0, 1fr); }
+            .compact-form > * { min-width: 0; width: 100%; }
+            .reason-field { grid-column: 1 / -1; }
+            #reason {
+                display: block;
+                width: 100%;
+                box-sizing: border-box;
+                margin: 0;
+                border-radius: 16px;
+                height: 96px;
+            }
+            @media (min-width: 1024px) and (max-height: 700px) {
+                #reason { height: 72px; }
+            }
+        }
+
+        /* One half-A4 letter on one portrait sheet. */
+        #printCopies { display: none; }
+        @page { size: A4 portrait; margin: 0; }
+        @media print {
+            html, body { margin: 0 !important; padding: 0 !important;
+                width: 210mm !important; min-height: 0 !important;
+                background: white !important; }
+            #workspace, .no-print { display: none !important; }
+            #printCopies { display: block !important; width: 210mm; position: relative; }
+            /* Cutting guide at the exact midpoint of A4. */
+            #printCopies::after {
+                content: "";
+                position: absolute;
+                top: 148.5mm;
+                left: 8mm;
+                right: 8mm;
+                border-top: 1px dashed #777;
+            }
+            .print-copy { box-sizing: border-box; width: 210mm;
+                min-height: 148.5mm; padding: 8mm 12mm; margin: 0;
+                font-family: 'Times New Roman', serif; font-size: 10pt;
+                line-height: 1.25; color: black; background: white;
+                break-inside: avoid; overflow-wrap: anywhere; }
+            .print-copy p { margin: 0 0 2mm !important; }
+            .print-copy .mb-8 { margin-bottom: 3mm !important; }
+            .print-copy .signature { margin-top: 3mm !important; break-inside: avoid; }
+            .print-copy .text-justify { text-align: justify; }
+            .print-copy .text-center { text-align: center; }
+            .print-copy .text-right { text-align: right; }
+            .print-copy .font-bold { font-weight: bold; }
+            .print-copy .underline { text-decoration: underline; }
+            .print-copy .whitespace-pre-wrap { white-space: normal; }
+        }
+    
+        /* Match desktop panel heights and let the reason field fill free space. */
+        @media screen and (min-width: 1024px) {
+            #formPanel {
+                display: flex;
+                flex-direction: column;
+                min-height: calc(100dvh - 32px);
+            }
+            #leaveForm {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+            }
+            #leaveForm > * { flex-shrink: 0; }
+            #leaveForm > .reason-field {
+                flex: 1 0 auto;
+                display: flex;
+                flex-direction: column;
+            }
+            #reason {
+                flex: 1 0 72px;
+                height: auto;
+                min-height: 72px;
+                display: block;
+            }
+            .action-row { margin-top: auto; }
+        }
+        @media screen and (min-width: 1024px) and (max-height: 700px) {
+            #formPanel { min-height: calc(100dvh - 16px); }
+        }
+
+    </style>
+</head>
+
+<body class="bg-slate-100 min-h-screen">
+
+    <!-- Main Workspace -->
+    <main id="workspace" class="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-5 items-start">
+
+        <!-- Leave Form -->
+        <section id="formPanel" class="no-print lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm">
+
+            <h2 class="text-lg font-bold text-slate-900">
+                Leave Details
+            </h2>
+
+            <p class="text-xs text-slate-500 mt-1 mb-3">
+                Enter the details to generate a formal leave application.
+            </p>
+
+            <form id="leaveForm" class="compact-form">
+
+                <div class="paired-fields">
+                    <!-- Company Name -->
+                    <div>
+
+                        <label for="company" class="block text-sm font-semibold text-slate-700 mb-1">
+
+                            Company Name
+                            <span class="text-red-500">*</span>
+
+                        </label>
+
+                        <input type="text" id="company" maxlength="120" required placeholder="Enter company name"
+                            class="w-full border border-slate-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500">
+
+                    </div>
+
+                    <!-- Employee Name -->
+                    <div>
+
+                        <label for="employeeName" class="block text-sm font-semibold text-slate-700 mb-1">
+
+                            Employee Name
+                            <span class="text-red-500">*</span>
+
+                        </label>
+
+                        <input type="text" id="employeeName" maxlength="80" required
+                            placeholder="Enter employee full name"
+                            class="w-full border border-slate-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500">
+
+                    </div>
+
+                </div>
+                <!-- Leave Type -->
+                <div>
+
+                    <label for="leaveType" class="block text-sm font-semibold text-slate-700 mb-1">
+
+                        Leave Type
+                        <span class="text-red-500">*</span>
+
+                    </label>
+
+                    <select id="leaveType" required
+                        class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500">
+
+                        <option value="">Select leave type</option>
+
+                        <option value="Casual Leave">Casual Leave</option>
+
+                        <option value="Sick Leave">Sick Leave</option>
+
+                        <option value="Medical Leave">Medical Leave</option>
+
+                        <option value="Earned Leave">Earned Leave</option>
+
+                        <option value="Emergency Leave">Emergency Leave</option>
+
+                        <option value="Personal Leave">Personal Leave</option>
+
+                        <option value="Annual Leave">Annual Leave</option>
+
+                        <option value="Maternity Leave">Maternity Leave</option>
+
+                        <option value="Paternity Leave">Paternity Leave</option>
+
+                        <option value="Unpaid Leave">Unpaid Leave</option>
+
+                    </select>
+
+                </div>
+
+                <!-- Leave Dates -->
+                <div class="paired-fields">
+
+                    <!-- From Date -->
+                    <div>
+
+                        <label for="fromDate" class="block text-sm font-semibold text-slate-700 mb-1">
+
+                            From Date
+                            <span class="text-red-500">*</span>
+
+                        </label>
+
+                        <input type="date" id="fromDate" required
+                            class="w-full border border-slate-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500">
+
+                    </div>
+
+                    <!-- End Date -->
+                    <div>
+
+                        <label for="toDate" class="block text-sm font-semibold text-slate-700 mb-1">
+
+                            End Date
+                            <span class="text-red-500">*</span>
+
+                        </label>
+
+                        <input type="date" id="toDate" required
+                            class="w-full border border-slate-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500">
+
+                    </div>
+
+                </div>
+
+                <!-- Total Duration -->
+                <div class="bg-blue-50 border border-blue-100 rounded-lg p-2 flex justify-between items-center gap-3">
+
+                    <div>
+
+                        <p class="text-sm font-semibold text-blue-700">
+                            Total Leave Duration
+                        </p>
+
+                        <p class="text-xs text-blue-500 mt-1">
+                            Including weekends and holidays
+                        </p>
+
+                    </div>
+
+                    <span id="totalDays" class="text-xl font-bold text-blue-700 whitespace-nowrap">
+
+                        0 Days
+
+                    </span>
+
+                </div>
+
+                <!-- Reason -->
+                <div class="reason-field">
+
+                    <label for="reason" class="block text-sm font-semibold text-slate-700 mb-1">
+
+                        Reason for Leave
+                        <span class="text-red-500">*</span>
+
+                    </label>
+
+                    <textarea id="reason" rows="3" maxlength="400" required
+                        placeholder="Enter the reason for taking leave..."
+                        class="w-full border border-slate-300 rounded-lg px-4 py-3 resize-none outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+
+                    <p class="text-xs text-slate-400 text-right mt-1">
+
+                        <span id="charCount">0</span>/400
+
+                    </p>
+
+                </div>
+
+                <div class="action-row">
+                    <!-- Generate Button -->
+                    <button type="submit"
+                        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg py-2 transition">
+
+                        Generate Leave Letter
+
+                    </button>
+
+                    <!-- Reset Button -->
+                    <button type="reset"
+                        class="w-full border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium rounded-lg py-2 transition">
+
+                        Reset Form
+
+                    </button>
+
+                </div>
+            </form>
+
+        </section>
+
+        <!-- Letter Preview -->
+        <section id="previewContainer"
+            class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
+            <!-- Preview Header -->
+            <div class="no-print p-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+
+                <div>
+
+                    <h2 class="font-bold text-slate-900">
+                        Letter Preview
+                    </h2>
+
+                    <p class="text-xs text-slate-500 mt-1">
+                        A4 print · Upper half only
+                    </p>
+
+                </div>
+
+                <!-- Print Button -->
+                <button type="button" onclick="printLetter()"
+                    class="bg-slate-900 hover:bg-slate-700 text-white px-3 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+                        <path d="M6 9V2h12v7" />
+
+                        <path d="M6 18H3a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-3" />
+
+                        <rect x="6" y="14" width="12" height="8" />
+
+                    </svg>
+
+                    Print / Save PDF
+
+                </button>
+
+            </div>
+
+            <div id="paperScroll">
+                <!-- Printable Leave Letter -->
+                <article id="letter" class="letter p-6 md:p-12 min-h-[850px] bg-white">
+
+                    <!-- Date -->
+                    <div class="text-right mb-8">
+
+                        <strong>Date:</strong>
+
+                        <span id="letterDate"></span>
+
+                    </div>
+
+                    <!-- Recipient -->
+                    <div class="mb-8">
+
+                        To,<br>
+
+                        HR,<br>
+
+                        <span id="letterCompany">
+                            [Company Name]
+                        </span>
+
+                    </div>
+
+                    <!-- Centered Subject -->
+                    <p class="text-center font-bold underline">
+
+                        Subject: Application for
+
+                        <span id="letterType">Leave</span>
+
+                    </p>
+
+                    <!-- Salutation -->
+                    <p>Dear Sir/Madam,</p>
+
+                    <!-- Leave Application Body -->
+                    <p class="text-justify">
+
+                        I am writing to formally request
+
+                        <span id="bodyLeaveType">leave</span>
+
+                        for a period of
+
+                        <strong id="letterDays">
+                            [Number of Days]
+                        </strong>,
+
+                        from
+
+                        <strong id="letterFrom">
+                            [Start Date]
+                        </strong>
+
+                        to
+
+                        <strong id="letterTo">
+                            [End Date]
+                        </strong>.
+
+                    </p>
+
+                    <!-- Reason -->
+                    <!-- Reason -->
+                    <p id="letterReason" class="text-justify whitespace-pre-wrap">
+                        [Reason for Leave]
+                    </p>
+
+                    <!-- Responsibilities -->
+                    <p class="text-justify">
+
+                        I will make the necessary arrangements to ensure
+                        that my assigned responsibilities are managed
+                        appropriately during my absence.
+
+                    </p>
+
+                    <!-- Approval Request -->
+                    <p class="text-justify">
+
+                        I kindly request you to consider and approve
+                        my leave application for the above-mentioned
+                        period.
+
+                    </p>
+
+                    <p>
+
+                        Thank you for your consideration.
+
+                    </p>
+
+                    <!-- Signature -->
+                    <div class="signature mt-4">
+
+                        <div>
+                            Yours sincerely,
+                        </div>
+
+
+                        <!-- Employee Name Only -->
+                        <div id="letterName" class="font-bold">
+
+                            [Employee Name]
+
+                        </div>
+
+                    </div>
+
+                </article>
+            </div>
+
+            <!-- Preview Footer -->
+            <div class="no-print bg-slate-50 border-t border-slate-200 px-3 py-2">
+
+                <p class="text-xs text-slate-500 text-center">
+
+                    One letter will be printed in the upper half of the A4 sheet.
+
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Success Toast -->
+    <div id="toast" role="status"
+        class="no-print hidden fixed bottom-6 right-6 bg-green-600 text-white px-6 py-4 rounded-xl shadow-lg text-sm font-semibold">
+
+        Leave letter generated successfully!
+
+    </div>
+
+    <div id="printCopies" aria-hidden="true"></div>
+
+    <script>
+
+        const get = id => document.getElementById(id);
+
+        const form = get("leaveForm");
+
+        let toastTimer;
+
+        // Format date
+        function formatDate(dateString) {
+
+            if (!dateString) return "";
+
+            const date = new Date(dateString + "T00:00:00");
+
+            return date.toLocaleDateString("en-GB", {
+                day: "2-digit",
+                month: "long",
+                year: "numeric"
+            });
+
+        }
+
+        // Set current application date
+        function setToday() {
+
+            get("letterDate").textContent =
+                new Date().toLocaleDateString("en-GB", {
+                    day: "2-digit",
+                    month: "long",
+                    year: "numeric"
+                });
+
+        }
+
+        // Calculate total leave days
+        function calculateDays() {
+
+            const from = get("fromDate").value;
+
+            const to = get("toDate").value;
+
+            get("toDate").setCustomValidity("");
+
+            if (!from || !to) {
+
+                get("totalDays").textContent = "0 Days";
+
+                return 0;
+
+            }
+
+            const startDate = Date.parse(from);
+
+            const endDate = Date.parse(to);
+
+            if (endDate < startDate) {
+
+                get("totalDays").textContent = "Invalid";
+
+                get("toDate").setCustomValidity(
+                    "End date must be on or after the start date."
+                );
+
+                return 0;
+
+            }
+
+            const difference = endDate - startDate;
+
+            const days =
+                Math.round(difference / 86400000) + 1;
+
+            get("totalDays").textContent =
+                `${days} ${days === 1 ? "Day" : "Days"}`;
+
+            return days;
+
+        }
+
+        // Update live letter preview
+        function updateLetter() {
+
+            const company =
+                get("company").value.trim();
+
+            const employeeName =
+                get("employeeName").value.trim();
+
+            const leaveType =
+                get("leaveType").value;
+
+            const fromDate =
+                get("fromDate").value;
+
+            const toDate =
+                get("toDate").value;
+
+            const reason =
+                get("reason").value.trim();
+
+            const days = calculateDays();
+
+            // Company Name
+            get("letterCompany").textContent =
+                company || "[Company Name]";
+
+            // Employee Name
+            get("letterName").textContent =
+                employeeName || "[Employee Name]";
+
+            // Leave Type
+            get("letterType").textContent =
+                leaveType || "Leave";
+
+            get("bodyLeaveType").textContent =
+                leaveType.toLowerCase() || "leave";
+
+            // Total Days
+            get("letterDays").textContent =
+                days
+                    ? `${days} ${days === 1 ? "day" : "days"}`
+                    : "[Number of Days]";
+
+            // From Date
+            get("letterFrom").textContent =
+                formatDate(fromDate) || "[Start Date]";
+
+            // End Date
+            get("letterTo").textContent =
+                formatDate(toDate) || "[End Date]";
+
+            // Reason
+            get("letterReason").textContent =
+                reason || "[Reason for Leave]";
+
+            // Character Count
+            get("charCount").textContent =
+                get("reason").value.length;
+
+        }
+
+        // Set minimum end date
+        get("fromDate").addEventListener("change", function () {
+
+            get("toDate").min = this.value;
+
+            if (
+                get("toDate").value &&
+                get("toDate").value < this.value
+            ) {
+
+                get("toDate").value = this.value;
+
+            }
+
+            updateLetter();
+
+        });
+
+        // Live preview and clear validation errors
+        form.addEventListener("input", function (event) {
+
+            if (
+                event.target.setCustomValidity &&
+                event.target.id !== "toDate"
+            ) {
+
+                event.target.setCustomValidity("");
+
+            }
+
+            updateLetter();
+
+        });
+
+        form.addEventListener("change", updateLetter);
+
+        // Validate form
+        function validateForm() {
+
+            calculateDays();
+
+            ["company", "employeeName", "reason"].forEach(id => {
+
+                const field = get(id);
+
+                field.setCustomValidity(
+                    field.value.trim()
+                        ? ""
+                        : "Please complete this field."
+                );
+
+            });
+
+            return form.reportValidity();
+
+        }
+
+        // Generate leave letter
+        form.addEventListener("submit", function (event) {
+
+            event.preventDefault();
+
+            if (!validateForm()) return;
+
+            setToday();
+
+            updateLetter();
+
+            showToast();
+
+        });
+
+        // Success message
+        function showToast() {
+
+            get("toast").classList.remove("hidden");
+
+            clearTimeout(toastTimer);
+
+            toastTimer = setTimeout(() => {
+
+                get("toast").classList.add("hidden");
+
+            }, 3000);
+
+        }
+
+        // Reset form
+        form.addEventListener("reset", function () {
+
+            setTimeout(() => {
+
+                get("toDate").removeAttribute("min");
+
+                Array.from(form.elements).forEach(field => {
+
+                    if (field.setCustomValidity) {
+
+                        field.setCustomValidity("");
+
+                    }
+
+                });
+
+                get("toast").classList.add("hidden");
+
+                setToday();
+
+                updateLetter();
+
+            }, 0);
+
+        });
+
+        // Build one printable letter without duplicate IDs.
+        function preparePrintCopies() {
+            const container = get("printCopies");
+            const copy = get("letter").cloneNode(true);
+            copy.removeAttribute("id");
+            copy.className = "print-copy";
+            copy.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+            container.replaceChildren(copy);
+        }
+
+        function printLetter() {
+            if (!validateForm()) return;
+            setToday();
+            updateLetter();
+            preparePrintCopies();
+            window.print();
+        }
+
+        // Also support the browser's native print shortcut.
+        window.addEventListener("beforeprint", () => {
+            setToday();
+            updateLetter();
+            preparePrintCopies();
+        });
+
+        // Initialize application
+        setToday();
+
+        updateLetter();
+
+    </script>
+
+</body>
+
+</html>
